@@ -1,6 +1,6 @@
 # Agent Instructions
 
-- The motto is simplicity but correctness.
+- The motto is simplicity and correctness.
 - The docs might be outdated so always refer to code as the source of truth.
 - Keep code simple, do not overengineer, and avoid test for unlikely edge cases that bloat code (Just inform me if you sense possible edge cases and I will decide for myself).
 - Use ASD-STE100 simplified technical english when communicating or with comments.
