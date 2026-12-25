@@ -8,6 +8,9 @@ imported, because config reads them at import time:
   MYSQL_CUR_TABLE      -> a throwaway SQL table
   FACE_COLLECTION_NAME -> a throwaway Milvus collection
 
+The service addresses also come from the environment: from docker-compose.yaml in the
+pytest service, and from .env in a local run. See docs/README.md.
+
 Both stores must be redirected. If only SQL is redirected, the route tests write
 face vectors into the production collection and leave them there.
 

@@ -1,5 +1,6 @@
 # CI override. The base compose file already uses named volumes, so this only has to
-# stop services from publishing host ports. A shared runner collides on them.
+# give the api its login settings, and to stop services from publishing host ports. A
+# shared runner collides on them.
 #
 # `!reset []` and not `ports: []`. Compose merges a sequence by appending to it, so
 # an empty list adds nothing and every port stays published. The `!reset` tag is the
@@ -9,6 +10,11 @@
 services:
   api:
     ports: !reset []
+    # Made-up values. The api does not start with the blank ones from .env.example, and
+    # no Authentik runs in CI: the tests sign their own tokens.
+    environment:
+      OIDC_ISSUER: https://authentik.test/application/o/face-api/
+      OIDC_CLIENT_ID: face-api-test-client
   frontend:
     ports: !reset []
   triton:

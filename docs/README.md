@@ -76,7 +76,7 @@ The stack needs roughly 40 GB of images. Triton is almost all of it.
 | Image | Size |
 | --- | --- |
 | `nvcr.io/nvidia/tritonserver` | 31 GB |
-| `python:3.12` (test runner) | 1.6 GB |
+| `face-reg-recog-pytest` (test runner) | 1.6 GB |
 | `milvusdb/milvus` | 1.3 GB |
 | everything else together | 3 GB |
 | model weights plus download cache | 1.8 GB |
@@ -104,12 +104,26 @@ SQL table and a throwaway Milvus collection, and it removes both afterwards.
 # In Docker, the same way CI runs it:
 docker compose run --rm pytest
 
-# Or against a local virtual environment:
-python -m pytest tests
+# Or in a local virtual environment, with the localhost addresses from .env:
+poetry install --with test,dev --no-root
+dotenv run -- python -m pytest tests
 ```
 
-A local run reads its host names from the process environment, not from `.env`.
-Export them first, or the defaults will point at the wrong hosts.
+The service addresses have no default in `app/config.py`. If one is missing, the start
+stops with an error that names it. Docker Compose sets them for its containers. A
+local run must load `.env`:
+
+```bash
+uvicorn app.server:app --env-file .env
+dotenv run -- python -m scripts.bulk_insert_faces_into_milvus <image_dir>
+```
+
+## Packages
+
+`pyproject.toml` and `poetry.lock` are the only package lists. The API image, the test
+image and the CI lint job install the exact versions from the lock. After a change of
+`pyproject.toml`, run `poetry lock`, then `docker compose build`. Compose builds the
+test image again before each test run.
 
 ## Lint
 

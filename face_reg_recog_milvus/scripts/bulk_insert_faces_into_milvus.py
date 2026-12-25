@@ -4,11 +4,11 @@ Bulk load a directory of face images into MySQL and Milvus.
 Each image becomes one person. The SQL row and the face vector always get the same
 id, so a later recognition can join them.
 
-    python -m scripts.bulk_insert_faces_into_milvus <image_dir> [--start-id 1]
+    dotenv run -- python -m scripts.bulk_insert_faces_into_milvus <image_dir> [--start-id 1]
 
-Run it from the directory that contains `app/`, with the same environment the API
-uses. It writes through the same service layer as the API, so the detector, the
-recogniser and the target collection all follow the FACE_* settings.
+Run it from the directory that contains `app/`. `dotenv run` loads .env, which holds
+the service addresses. The script writes through the same service layer as the API, so
+the detector, the recogniser and the target collection all follow the FACE_* settings.
 
 Person names and dates here are placeholders. Replace generate_person() if the
 directory carries real identity metadata, for example the CelebA identity file.

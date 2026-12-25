@@ -18,14 +18,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install ruff
-        # Pinned, so a new ruff release cannot fail an unchanged branch.
-        run: pip install ruff==0.17.8
+        # The version comes from poetry.lock, so a new ruff release cannot fail an
+        # unchanged branch. The runner possibly has no Poetry, so it gets its own venv.
+        run: |
+          python3 -m venv "$RUNNER_TEMP/poetry"
+          "$RUNNER_TEMP/poetry/bin/pip" install poetry==2.4.1
+          "$RUNNER_TEMP/poetry/bin/poetry" install --only dev --no-root
 
       - name: Check style and common errors
         # --no-fix on purpose. The repository sets fix = true for local work, but a
         # fixer must not run here: it deletes an import that a bug has made unused,
         # and so hides the bug it should report.
-        run: ruff check . --no-fix
+        run: '"$RUNNER_TEMP/poetry/bin/poetry" run ruff check . --no-fix'
 
   test:
     runs-on: self-hosted-linux

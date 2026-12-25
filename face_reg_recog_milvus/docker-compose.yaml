@@ -1,24 +1,32 @@
 name: face-reg-recog
 
+# The address of each service on the compose network, for api and pytest.
+# app/config.py has no default for these settings.
+x-service-addresses: &service_addresses
+  MYSQL_HOST: mysql
+  MYSQL_PORT: 3306
+  REDIS_HOST: redis-server
+  REDIS_PORT: 6379
+  MILVUS_HOST: standalone
+  MILVUS_PORT: 19530
+  TRITON_SERVER_HOST: triton
+  TRITON_SERVER_PORT: 8001
+
 services:
   api:
-    build:
+    build: &api_build
       context: ./
       dockerfile: ./Dockerfile
+      # The repository root, for pyproject.toml and poetry.lock.
+      additional_contexts:
+        project: ../
     image: face-reg-recog-api
     env_file: ./.env
     # `environment` wins over `env_file`, so .env can hold localhost defaults that make
-    # a locally-run `uvicorn app.server:app` work, while the container gets the
-    # compose service names. No /etc/hosts editing required either way.
+    # a local `uvicorn app.server:app --env-file .env` work, while the container gets
+    # the compose service names. No /etc/hosts editing required either way.
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
-      REDIS_HOST: redis-server
-      REDIS_PORT: 6379
-      MILVUS_HOST: standalone
-      MILVUS_PORT: 19530
-      TRITON_SERVER_HOST: triton
-      TRITON_SERVER_PORT: 8001
+      <<: *service_addresses
       DOWNLOAD_CACHE_PATH: /data/cache
       DOWNLOAD_IMAGE_PATH: /data/person_images
       LOG_STORAGE_PATH: /data/logs
@@ -284,22 +292,18 @@ services:
     restart: unless-stopped
 
   pytest:
-    image: python:3.12
+    build:
+      <<: *api_build
+      target: test
+    # Build before each run. An old image would keep its old package versions.
+    pull_policy: build
     profiles: [ "test" ]
     env_file: .env
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: 3306
-      REDIS_HOST: redis-server
-      REDIS_PORT: 6379
-      MILVUS_HOST: standalone
-      MILVUS_PORT: 19530
-      TRITON_SERVER_HOST: triton
-      TRITON_SERVER_PORT: 8001
+      <<: *service_addresses
       DOWNLOAD_CACHE_PATH: /tmp/.data
       DOWNLOAD_IMAGE_PATH: /tmp/person_images
       LOG_STORAGE_PATH: /tmp/server_logs
-      PYTHONDONTWRITEBYTECODE: "1"
     depends_on:
       mysql:
         condition: service_healthy
@@ -312,12 +316,7 @@ services:
     volumes:
       - ${PWD}:/workspace
     working_dir: /workspace
-    command: >
-      bash -c "
-        pip install -r requirements.txt &&
-        pip install -r tests/requirements.txt &&
-        pytest tests -v --tb=short -p no:cacheprovider
-      "
+    command: pytest tests -v --tb=short -p no:cacheprovider
 
 volumes:
   authentik_postgres:
