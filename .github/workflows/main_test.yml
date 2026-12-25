@@ -19,7 +19,7 @@ jobs:
 
       - name: Install ruff
         # Pinned, so a new ruff release cannot fail an unchanged branch.
-        run: pip install ruff==0.12.8
+        run: pip install ruff==0.17.8
 
       - name: Check style and common errors
         # --no-fix on purpose. The repository sets fix = true for local work, but a

@@ -19,7 +19,7 @@ records, and Redis caches reads. NVIDIA Triton serves the models.
 ## Requirements
 
 - Docker and Docker Compose v2.24 or newer
-- Python 3.11 or newer, up to 3.14
+- Python 3.11.5 or newer, up to 3.14
 - About 40 GB of free disk. The Triton image alone is 31 GB unpacked.
 
 ## Quick start
