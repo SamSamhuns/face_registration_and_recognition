@@ -4,7 +4,7 @@ Main fastapi server file.
 Run it with the standard ASGI entrypoint, from the directory that contains `app/`:
 
     uvicorn app.server:app --host 0.0.0.0 --port 8080          # prod
-    uvicorn app.server:app --reload                            # dev
+    uvicorn app.server:app --env-file .env --reload            # dev
 
 Do not run `python app/server.py`: that puts `app/` itself on sys.path instead of
 its parent, so `import app` fails.

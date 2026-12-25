@@ -25,7 +25,6 @@ log_cfg.handlers["error_file_handler"]["filename"] = os.path.join(LOG_STORAGE_PA
 dictConfig(log_cfg.model_dump())
 
 # http api server
-FASTAPI_SERVER_PORT = int(os.getenv("FASTAPI_SERVER_PORT", default="8080"))
 API_V1_PREFIX = "/api/v1"
 
 # --- OIDC, provided by Authentik -----------------------------------------------
@@ -56,17 +55,21 @@ ALLOWED_IMAGE_TYPES = frozenset({"image/jpeg", "image/jpg", "image/png", "image/
 MAX_DOWNLOAD_BYTES = int(os.getenv("MAX_DOWNLOAD_BYTES", default=str(10 * 1024 * 1024)))
 DOWNLOAD_TIMEOUT_SECONDS = float(os.getenv("DOWNLOAD_TIMEOUT_SECONDS", default="10"))
 
+# The address settings of Triton, Redis, MySQL and Milvus have no default. A missing one
+# stops the start here with its name, instead of a connection to a wrong address.
+# Compose sets them in x-service-addresses. For a local run, load .env first.
+
 # triton server conf
-TRITON_SERVER_HOST = os.getenv("TRITON_SERVER_HOST", default="0.0.0.0")
-TRITON_SERVER_PORT = int(os.getenv("TRITON_SERVER_PORT", default="8081"))
+TRITON_SERVER_HOST = os.environ["TRITON_SERVER_HOST"]
+TRITON_SERVER_PORT = int(os.environ["TRITON_SERVER_PORT"])
 
 # redis conf
-REDIS_HOST = os.getenv("REDIS_HOST", default="0.0.0.0")
-REDIS_PORT = int(os.getenv("REDIS_PORT", default="6379"))
+REDIS_HOST = os.environ["REDIS_HOST"]
+REDIS_PORT = int(os.environ["REDIS_PORT"])
 
 # mysql conf
-MYSQL_HOST = os.getenv("MYSQL_HOST", default="0.0.0.0")
-MYSQL_PORT = int(os.getenv("MYSQL_PORT", default="3306"))
+MYSQL_HOST = os.environ["MYSQL_HOST"]
+MYSQL_PORT = int(os.environ["MYSQL_PORT"])
 MYSQL_USER = os.getenv("MYSQL_USER", default="user")
 MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", default="pass")
 MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", default="default")
@@ -82,8 +85,8 @@ MYSQL_POOL_MAX = int(os.getenv("MYSQL_POOL_MAX", default="10"))
 REDIS_CACHE_TTL_SECONDS = int(os.getenv("REDIS_CACHE_TTL_SECONDS", default="3600"))
 
 # milvus conf
-MILVUS_HOST = os.getenv("MILVUS_HOST", default="0.0.0.0")
-MILVUS_PORT = int(os.getenv("MILVUS_PORT", default="19530"))
+MILVUS_HOST = os.environ["MILVUS_HOST"]
+MILVUS_PORT = int(os.environ["MILVUS_PORT"])
 
 # face pipeline: exactly one detector and one recogniser are active per deployment.
 # Swap them by changing the env var and restarting; see scripts/download_models.py

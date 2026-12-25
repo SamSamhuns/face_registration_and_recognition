@@ -1,8 +1,0 @@
-coverage>=7.18.0,<8.0.0
-httpx>=0.29.0,<0.30.0
-pytest>=9.2.0,<10.0.0
-pytest-asyncio>=1.5.0,<2.0.0
-pytest-cov>=7.1.0,<8.0.0
-pytest-timeout>=2.4.0,<3.0.0
-requirements-parser>=0.13.1,<0.14.0
-ruff>=0.17.8,<0.18.0
